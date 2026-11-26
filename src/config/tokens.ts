@@ -1,0 +1,54 @@
+import type { Address } from 'viem';
+
+// Tokens checked on every account, including the transit accounts that are not scanned against the whole token
+// list: the stablecoins Mass moves, the savings vault shares, and tokens Mass uses that public token lists may miss.
+// The wrapped native token of each chain is always added.
+
+export const EXTRA_TOKENS: Record<number, Address[]> = {
+  8453: [
+    '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC
+    '0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA', // USDbC
+    '0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2', // USDT
+    '0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42', // EURC
+    '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf', // cbBTC
+    '0xbeef0e0834849aCC03f0089F01f4F1Eeb06873C9', // Morpho Steakhouse Prime USDC (Mass "Save")
+  ],
+  42161: [
+    '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', // USDC
+    '0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8', // USDC.e
+    '0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9', // USDT0
+    '0x46850aD61C2B7d64d08c9C754F45254596696984', // PYUSD
+    '0x0A1a1A107E45b7Ced86833863f482BC5f4ed82EF', // USDai
+    '0x0B2b2B2076d95dda7817e785989fE353fe955ef9', // sUSDai (Mass "Save")
+    '0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f', // WBTC
+  ],
+  1: [
+    '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', // USDC
+    '0xdAC17F958D2ee523a2206206994597C13D831ec7', // USDT
+    '0x6B175474E89094C44Da98b954EedeAC495271d0F', // DAI
+    '0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599', // WBTC
+    '0x6c3ea9036406852006290770BEdFcAbA0e23A0e8', // PYUSD
+  ],
+  10: [
+    '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85', // USDC
+    '0x7F5c764cBc14f9669B88837ca1490cCa17c31607', // USDC.e
+    '0x94b008aA00579c1307B0EF2c499aD98a8ce58e58', // USDT
+  ],
+  137: [
+    '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359', // USDC
+    '0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174', // USDC.e (Polymarket collateral)
+    '0xc2132D05D31c914a87C6611C10748AEb04B58e8F', // USDT
+  ],
+  56: [
+    '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', // USDC
+    '0x55d398326f99059fF775485246999027B3197955', // USDT
+  ],
+  43114: [
+    '0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E', // USDC
+    '0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7', // USDT
+  ],
+  57073: [
+    '0x2D270e6886d130D724215A266106e6832161EAEd', // USDC
+    '0x0200C29006150606B650577BBE7B6248F58470c1', // USDT0
+  ],
+};

@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/outfit';
+
+/* Colors, radii and type scale follow the Mass app design system (dark theme). Fonts: the app uses Youth (commercial license, not redistributed in this public
+   repository) and Outfit (SIL OFL). Outfit carries both roles here: 800 for titles and buttons, 500 for text. */
+@theme {
+  --font-sans: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --color-background: #09090a;
+  --color-border: #1a1a20;
+  --color-surface: #111114;
+  --color-surface1: #0d0d10;
+  --color-surface-variant: #1b1b21;
+  --color-surface-muted: #ffffff0a;
+  --color-surface-elevated: #131317;
+  --color-surface-disabled: #0c0c0e;
+  --color-surface-accent: #101208;
+  --color-input: #070709;
+
+  --color-accent: #d4f94e;
+  --color-accent-active: #e2ff6b;
+  --color-accent-muted: #8ba332;
+  --color-volt: #ebff42;
+
+  --color-font: #fafafa;
+  --color-font-variant: #a1a1aa;
+  --color-font-on-accent: #09090b;
+  --color-font-disabled: #52525b;
+  --color-font-muted: #3f3f46;
+
+  --color-danger: #f43f5e;
+  --color-danger-active: #fb7185;
+  --color-surface-danger: #120a0d;
+  --color-warning: #f59e0b;
+  --color-warning-active: #fbbf24;
+  --color-surface-warning: #120e09;
+  --color-success: #4ade80;
+  --color-success-active: #86efac;
+  --color-surface-success: #09110d;
+  --color-info: #3b82f6;
+  --color-surface-info: #090f1c;
+
+  /* Account colors */
+  --color-spot: #ff9a40;
+  --color-perps: #7eebd4;
+  --color-predict: #38bdf8;
+  --color-stocks: #f5a8e0;
+  --color-saving: #a78bfa;
+
+  --radius-face: 10px;
+  --radius-button: 12px;
+  --radius-card: 16px;
+  --radius-sheet: 20px;
+
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 44px;
+  --text-title-lg: 28px;
+  --text-title-lg--line-height: 36px;
+  --text-title-md: 24px;
+  --text-title-md--line-height: 32px;
+  --text-title-sm: 20px;
+  --text-title-sm--line-height: 28px;
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 24px;
+  --text-label-md: 14px;
+  --text-label-md--line-height: 20px;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+}
+
+@utility font-title {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+html {
+  background-color: var(--color-background);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  @apply bg-background font-sans text-body-md text-font;
+  font-weight: 500;
+  min-height: 100vh;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--color-font-variant);
+  outline-offset: 2px;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
