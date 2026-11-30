@@ -7,10 +7,13 @@ import { isAddress, type Address } from 'viem';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { chainById } from '@/config/chains';
+import { WIREX_CHAIN_ID } from '@/config/wirex';
 import { addManualToken, discoverChain, isJunk, startScan, stopScan, type AccountState, type ChainState } from '@/lib/discovery';
 import { errorMessage, formatAmount } from '@/lib/format';
 import { switchChain } from '@/lib/wallet';
+import { loadWirexCard, useWirexCard, wirexCardVisible } from '@/lib/wirexStore';
 import { AccountCard, Badge } from '@/features/accounts/AccountCard';
+import { WirexAccountCard } from '@/features/accounts/WirexAccountCard';
 import type { Connection } from '@/features/wallet/ConnectWallet';
 
 export function ChainPanel({
@@ -40,6 +43,9 @@ export function ChainPanel({
   // Accounts listed only because they hold tokens disappear when all of those are dust or spam.
   const accounts = hideJunk ? state.accounts.filter((a) => !onlyJunk(a)) : state.accounts;
   const chain = chainById(state.chainId);
+  // The Mass Card account (Wirex) lives on Base, next to the Mass accounts of Base.
+  const wirex = useWirexCard();
+  const showCard = state.chainId === WIREX_CHAIN_ID && (wirexCardVisible(wirex) || !!wirex.card?.deployed);
   const [tokenInput, setTokenInput] = useState('');
   const [showTools, setShowTools] = useState(false);
   const scan = state.scan;
@@ -78,7 +84,10 @@ export function ChainPanel({
           </button>
           <button
             type="button"
-            onClick={() => discoverChain(state.chainId, connection.address)}
+            onClick={() => {
+              void discoverChain(state.chainId, connection.address);
+              if (state.chainId === WIREX_CHAIN_ID) void loadWirexCard(connection.address);
+            }}
             disabled={state.status === 'loading'}
             className="flex items-center gap-1 rounded-full px-2.5 py-1 text-label-sm text-font-variant hover:bg-surface-muted hover:text-font disabled:opacity-50"
           >
@@ -157,12 +166,13 @@ export function ChainPanel({
         </div>
       )}
 
-      {state.status === 'done' && accounts.length === 0 && (
+      {state.status === 'done' && accounts.length === 0 && !wirexCardVisible(wirex) && (
         <p className="rounded-card border-2 border-border px-4 py-5 text-body-md text-font-variant">
           No Mass account with funds on {chain.name}.
         </p>
       )}
       <div className="grid gap-3 lg:grid-cols-2">
+        {showCard && <WirexAccountCard connection={connection} destination={destination} />}
         {accounts.map((a) => (
           <AccountCard
             key={`${a.factory}-${a.address}`}

@@ -14,8 +14,10 @@ user's own wallet. It keeps working if Mass stops operating.
    every Mass Smart Account (MSA) of the wallet, with its tokens, amounts, logos and USD value.
 4. **Send.** Each account has one button that sends all ticked tokens to the destination in one transaction, after a
    simulation and a review dialog (tokens, fee, destination). Gas is paid by the wallet.
-5. **Partners.** Perps (Hyperliquid), Predict (Polymarket) and Card (Wirex) funds are not in MSAs: the page shows what
-   it can read from their public APIs and links to their own websites, where the same wallet works.
+5. **Partners.** Perps (Hyperliquid) and Predict (Polymarket) funds are not in MSAs: the page shows what it can read
+   from their public APIs and links to their own websites, where the same wallet works.
+6. **Card.** The Mass Card balance (Wirex) is listed under Base with the other accounts and withdrawn to the
+   destination with Wirex's on-chain two-step flow (see "The card withdrawal").
 
 ## How accounts are found
 
@@ -99,12 +101,36 @@ Before signing, the page checks that the account's on-chain owner is the connect
 the two Mass uses (`0x27D2…` now, `0x97B2…` for accounts of the first factory), then simulates the call. If one token makes the transfer fail, the page finds it, unticks it and lets the
 user send the rest.
 
+## The card withdrawal
+
+The card balance sits in a Wirex smart account on Base: a ZeroDev Kernel v3.1 account whose signer is the user's
+wallet, created by the Wirex SDK with the ECDSA validator of the wallet at index 0 (factory
+`0xaac5…E419`). Its address is computed in the page (`wirexAccountAddress`). Its root validator is a permission whose
+policy is Wirex's `ExecutionDelayPolicy` (resolved from the Wirex ContractRegistry `0xAFa6…aae4`). The policy only lets
+a token leave the account after a request and a delay (3 seconds on Base, request valid 10 minutes;
+docs.wirexapp.com/docs/retail-withdrawals). The page runs that flow without any Wirex or Mass server:
+
+1. **Plan.** For each token held: WUSD/WEUR → `withdraw(amount)` (unwrap 1:1, amount rounded down to a whole unit of
+   the 6-decimal base token) then `transfer(destination)` of USDC/EURC, in one batch; a loose USDC/EURC/USDT →
+   `transfer(destination)`. Each batch gets the nonce Wirex's SDK would use (custom 2-byte key from the call data), so
+   the policy can match it. Each withdrawal is simulated first (eth_call from the EntryPoint).
+2. **Request.** One user operation of the account calls `ExecutionDelayPolicy.request(account, nonce, callData)` for
+   every withdrawal. A request already recorded and not expired is reused (reloading the page in between is fine).
+3. **Withdrawal.** After the delay, one user operation per withdrawal, with that exact call data and nonce.
+
+Each user operation is signed by the wallet (a `personal_sign` of the user operation hash, prefixed with `0xff` for
+the permission validator). There is no bundler and no paymaster: the wallet itself sends `EntryPoint.handleOps`
+(v0.7, `0x0000…a032`) on Base, the operations carry a zero gas price, so the account pays nothing and the wallet pays
+the gas in ETH. Each `handleOps` is simulated before signing the transaction, and each operation's result is checked
+in the receipt.
+
 ## Limits
 
 - **Privy (Google / Apple login).** The export uses Privy's SDK with Mass's Privy app id. It depends on Privy and on
   Mass's Privy app staying active; the page's origin must be allowed in that app. Privy Home (home.privy.io) is the
   fallback.
-- **Card.** Card funds are held by Wirex in a Kernel smart account; moving them needs Wirex. The page only explains it.
+- **Card.** The withdrawal depends on Wirex's policy contract on Base staying as it is (it is upgradeable). A card
+  account that was never set up (no policy installed) is shown but not handled.
 - **Solana.** Solana funds are in the user's own Solana wallet: export the key (Privy) or import the seed phrase into
   a Solana wallet.
 - **Public RPCs** can be slow, rate-limited or down. Errors are shown per network ("unknown", never "zero"), the
@@ -128,7 +154,9 @@ bun run test:fork
 
 `test:fork` runs the sweep against the real contracts on local Anvil forks of Base, Ethereum and Arbitrum (Foundry
 required): current and legacy accounts, native coin, USDT (no return value), a token whose transfer returns false, and a
-caller that is not the owner. Nothing is sent to a public network.
+caller that is not the owner. It also sets up a card account on a Base fork the way the Wirex SDK does for Mass, funds
+it with WUSD and USDC, and withdraws both through the request and the delay (and checks that a withdrawal without
+request is refused). Nothing is sent to a public network.
 
 Data snapshots (committed, refresh from time to time):
 

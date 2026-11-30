@@ -11,7 +11,7 @@
     "test": "vitest run --exclude \"tests/**/*.fork.test.ts\"",
     "lint": "eslint .",
     "tokenlists": "bun run scripts/snapshot-token-lists.ts",
-    "test:fork": "vitest run tests/sweep.fork.test.ts",
+    "test:fork": "vitest run tests/sweep.fork.test.ts tests/wirex.fork.test.ts",
     "accounts": "bun run scripts/snapshot-accounts.ts"
   },
   "dependencies": {

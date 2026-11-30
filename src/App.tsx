@@ -11,6 +11,7 @@ import { Chip } from '@/components/ui/chip';
 import { Input } from '@/components/ui/input';
 import { CHAINS } from '@/config/chains';
 import { REPO_URL } from '@/config/mass';
+import { WIREX_CHAIN_ID } from '@/config/wirex';
 import { AccessOptions } from '@/features/access/AccessOptions';
 import { ChainPanel } from '@/features/accounts/ChainPanel';
 import { Destination, type DestinationCheck } from '@/features/destination/Destination';
@@ -20,6 +21,8 @@ import { ConnectWallet, type Connection } from '@/features/wallet/ConnectWallet'
 import { addManualAccount, discoverAll, discoverChain, isJunk, resetDiscovery, usd, useDiscovery } from '@/lib/discovery';
 import { formatUsd } from '@/lib/format';
 import { setWalletProvider } from '@/lib/rpc';
+import { wirexAccountAddress } from '@/lib/wirex';
+import { loadWirexCard, useWirexCard, wirexCardVisible } from '@/lib/wirexStore';
 
 export function App() {
   const [connection, setConnection] = useState<Connection>();
@@ -29,17 +32,20 @@ export function App() {
   const [hideJunk, setHideJunk] = useState(true);
   const [manualMsa, setManualMsa] = useState('');
   const discovery = useDiscovery();
+  const wirex = useWirexCard();
 
   const connect = (c: Connection) => {
     setConnection(c);
     setWalletProvider(c.provider);
     resetDiscovery(c.address);
     void discoverAll(c.address);
+    void loadWirexCard(c.address);
   };
   const disconnect = () => {
     setConnection(undefined);
     setWalletProvider(undefined);
     resetDiscovery(undefined);
+    void loadWirexCard(undefined);
   };
 
   // Follow account switches in the wallet.
@@ -60,12 +66,13 @@ export function App() {
   const allAccounts = chains.flatMap((c) => c.accounts);
   const total = allAccounts.reduce((s, a) => s + a.tokens.reduce((x, t) => x + usd(t), 0), 0);
   const withFunds = (id: number) =>
+    (id === WIREX_CHAIN_ID && wirexCardVisible(wirex)) ||
     (discovery.chains[id]?.accounts ?? []).some((a) => a.native > 0n || a.tokens.some((t) => !hideJunk || !isJunk(t, a)));
   const failed = chains.filter((c) => c.status === 'error');
   const visibleChains = useMemo(
     () => CHAINS.filter((c) => showEmpty || withFunds(c.id) || discovery.chains[c.id]?.status !== 'done'),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [discovery, showEmpty, hideJunk],
+    [discovery, showEmpty, hideJunk, wirex],
   );
   const destination = dest.status === 'ok' ? dest.address : undefined;
 
@@ -125,7 +132,7 @@ export function App() {
             value={destInput}
             onChange={setDestInput}
             connected={connection?.address}
-            ownAccounts={allAccounts.map((a) => a.address)}
+            ownAccounts={[...allAccounts.map((a) => a.address), ...(connection ? [wirexAccountAddress(connection.address)] : [])]}
             onCheck={setDest}
           />
         </Section>
@@ -133,7 +140,7 @@ export function App() {
         <Section
           step={3}
           title="Send from each account"
-          description="Each card is one Mass account on one network. Its button sends the ticked tokens to your destination in a single transaction. Gas is paid by your wallet in the network's coin."
+          description="Each card is one Mass account on one network. Its button sends the ticked tokens to your destination in a single transaction. Your Mass Card balance appears under Base. Gas is paid by your wallet in the network's coin."
           aside={
             connection && (
               <div className="flex items-center gap-3">
@@ -143,7 +150,15 @@ export function App() {
                     <span className="ml-1 text-label-sm text-font-variant"> priced</span>
                   </span>
                 )}
-                <Button variant="surface" size="sm" disabled={loading} onClick={() => discoverAll(connection.address)}>
+                <Button
+                  variant="surface"
+                  size="sm"
+                  disabled={loading}
+                  onClick={() => {
+                    void discoverAll(connection.address);
+                    void loadWirexCard(connection.address);
+                  }}
+                >
                   {loading ? <LoaderCircle className="animate-spin" /> : <RefreshCw />} Refresh all
                 </Button>
               </div>
@@ -235,7 +250,7 @@ export function App() {
 
         <Section
           title="Accounts held at partners"
-          description="Perps, Predict and Card funds are not in your Mass accounts. They are held by Hyperliquid, Polymarket and Wirex, and are withdrawn on their side with the same wallet."
+          description="Perps and Predict funds are not in your Mass accounts. They are held by Hyperliquid and Polymarket, and are withdrawn on their side with the same wallet."
         >
           {connection ? (
             <OtherAccounts owner={connection.address} />

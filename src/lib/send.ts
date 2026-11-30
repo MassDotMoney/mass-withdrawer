@@ -19,7 +19,7 @@ export interface PreparedTx {
   fee: bigint;
 }
 
-async function prepare(chainId: number, from: Address, to: Address, data: Hex): Promise<PreparedTx> {
+export async function prepare(chainId: number, from: Address, to: Address, data: Hex): Promise<PreparedTx> {
   const client = await clientFor(chainId);
   await client.call({ account: from, to, data });
   const [gas, gasPrice] = await Promise.all([client.estimateGas({ account: from, to, data }), client.getGasPrice()]);

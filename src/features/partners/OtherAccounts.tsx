@@ -5,7 +5,6 @@ import type { Address } from 'viem';
 
 import { MaskIcon } from '@/components/MaskIcon';
 import { Card } from '@/components/ui/card';
-import cardWordmark from '@/assets/wordmarks/card-line.svg';
 import perpsWordmark from '@/assets/wordmarks/perps.svg';
 import predictWordmark from '@/assets/wordmarks/predict-line.svg';
 import { errorMessage, formatUsd, shortAddress } from '@/lib/format';
@@ -13,7 +12,7 @@ import { hyperliquidSummary, polymarketPositionsValue, polymarketWallets, type H
 import { cn } from '@/lib/cn';
 
 // Accounts Mass opened at partners for the user. Their funds are not in Mass Smart Accounts: they are withdrawn on the
-// partner's own website with the same wallet.
+// partner's own website with the same wallet. The Mass Card (Wirex) is withdrawn from the page: see WirexAccountCard.
 
 function PartnerCard({
   wordmark,
@@ -75,7 +74,7 @@ export function OtherAccounts({ owner }: { owner: Address }) {
   const pm = useAsync(() => Promise.all(pmWallets.map((w) => polymarketPositionsValue(w.address).catch(() => NaN))), [owner]);
 
   return (
-    <div className="grid gap-3 md:grid-cols-3">
+    <div className="grid gap-3 md:grid-cols-2">
       <PartnerCard wordmark={perpsWordmark} ratio={3} color="text-perps" title="Hyperliquid">
         <p>Your Perps account is a Hyperliquid account owned directly by your wallet {shortAddress(owner)}.</p>
         {hl.loading && <p>Reading Hyperliquid…</p>}
@@ -125,20 +124,6 @@ export function OtherAccounts({ owner }: { owner: Address }) {
         <p>Log in on Polymarket with this wallet, sell or redeem positions, then withdraw.</p>
         <div className="mt-auto pt-1">
           <LinkButton href="https://polymarket.com/portfolio">Open Polymarket</LinkButton>
-        </div>
-      </PartnerCard>
-
-      <PartnerCard wordmark={cardWordmark} ratio={2.25} color="text-saving" title="Mass Card (Wirex)">
-        <p>
-          The card balance is held by Wirex, the card issuer, in an account on Base linked to your wallet. Moving it out requires Wirex:
-          their withdrawal process applies a delay and their approval.
-        </p>
-        <p>
-          While the Mass app works, move the card balance back to your Crypto account from the app. Otherwise, contact Wirex support with
-          your wallet address {shortAddress(owner)}.
-        </p>
-        <div className="mt-auto pt-1">
-          <LinkButton href="https://wirexapp.com/help">Wirex support</LinkButton>
         </div>
       </PartnerCard>
     </div>

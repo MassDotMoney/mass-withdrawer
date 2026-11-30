@@ -8,7 +8,8 @@ and the user's wallet.
   "Without third-party APIs"). A failing API degrades the display, never hides funds: no price → nothing filtered.
 
 - Code that moves funds: `src/lib/sweepProgram.ts` (HyVM bytecode), `src/lib/msa.ts` (accounts, calldata),
-  `src/lib/send.ts` (simulation, sending). Any change there needs `bun run test:fork` to pass.
+  `src/lib/send.ts` (simulation, sending), `src/lib/wirex.ts` and `src/lib/wirexSend.ts` (Mass Card: Kernel user
+  operations, Wirex delay policy). Any change there needs `bun run test:fork` to pass.
 - Account discovery: `src/lib/msa.ts` (salts) and `public/accounts/` (index of non-derivable accounts, `bun run accounts`).
 - UI: React, Tailwind v4 tokens in `src/index.css` (Mass dark theme), components in `src/components/ui`. No native
   `<select>`: segmented controls or chips.
